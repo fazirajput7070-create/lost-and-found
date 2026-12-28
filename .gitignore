@@ -1,0 +1,8 @@
+.env
+lost_found
+lost_found.exe
+lost_found_server
+lost_found_server.exe
+lost_found_data.txt
+*.o
+build/

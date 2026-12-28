@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: university-lost-found
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    disk:
+      name: lost-found-records
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_FILE
+        value: /var/data/lost_found_data.txt
+      - key: LOST_FOUND_PASSWORD
+        sync: false

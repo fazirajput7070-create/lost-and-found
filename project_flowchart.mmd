@@ -1,0 +1,101 @@
+flowchart TD
+    START([Start]) --> INTERFACE{Choose interface}
+
+    subgraph WEBSITE["Website: HTML, CSS, JavaScript"]
+        W_OPEN[Open local website]
+        W_UI[JavaScript displays reports,<br/>forms, search, and filters]
+        W_ACTION{Choose website action}
+        W_OPEN --> W_UI --> W_ACTION
+        W_ACTION -->|Add report| W_POST[Send POST request]
+        W_ACTION -->|Edit report| W_PUT[Send PUT request]
+        W_ACTION -->|Delete report| W_DELETE[Send DELETE request]
+        W_ACTION -->|View reports| W_GET[Send GET reports request]
+        W_ACTION -->|Check matches| W_MATCH[Send GET matches request]
+
+        W_RESULT[JavaScript updates cards,<br/>counts, errors, and suggestions]
+        W_RESULT --> W_ACTION
+    end
+
+    subgraph CPPAPI["C++ website backend"]
+        API[C++ HTTP server]
+        AUTH{Valid demo password?}
+        LOAD[Load records from data file]
+        ROUTE{Select API operation}
+        API --> AUTH
+        AUTH -->|No| API_ERROR[Return sign-in error]
+        AUTH -->|Yes| LOAD --> ROUTE
+
+        ROUTE -->|GET reports| API_LIST[Prepare all report records]
+        ROUTE -->|POST, PUT, DELETE| VALIDATE[Validate fields and record ID]
+        VALIDATE --> VALID{Input valid?}
+        VALID -->|No| API_ERROR
+        VALID -->|Yes| CHANGE[Add, update, or remove<br/>record in array]
+        CHANGE --> SAVE[Save records to data file]
+        SAVE --> API_SUCCESS[Return success response]
+
+        ROUTE -->|GET matches| PAIRS[Compare open Lost reports<br/>with open Found reports]
+        PAIRS --> SCORE[Calculate score:<br/>item words 60%<br/>location words 30%<br/>exact date 10%]
+        SCORE --> FILTER[Keep up to 5 highest matches<br/>with scores of 40% or more]
+        FILTER --> API_MATCHES[Return matching suggestions]
+    end
+
+    subgraph CONSOLE["Course-required C++ console application"]
+        C_START[Run console program]
+        C_LOAD[Load records from data file]
+        C_MENU[Display menu and read choice]
+        C_VALID{Is menu choice valid?}
+        C_OP{Select operation}
+        C_START --> C_LOAD --> C_MENU --> C_VALID
+        C_VALID -->|No: show error| C_MENU
+        C_VALID -->|Yes| C_OP
+        C_OP -->|Add| C_ADD[Validate input and add record]
+        C_OP -->|Display| C_DISPLAY[Display all records]
+        C_OP -->|Search| C_SEARCH[Search by ID or keyword]
+        C_OP -->|Update| C_UPDATE[Find and update record]
+        C_OP -->|Delete| C_DELETE[Find and delete record]
+        C_OP -->|Summary| C_SUMMARY[Count Lost and Found<br/>by Open and Resolved status]
+        C_ADD --> C_SAVE[Save changed records]
+        C_UPDATE --> C_SAVE
+        C_DELETE --> C_SAVE
+        C_SAVE --> C_MENU
+        C_DISPLAY --> C_MENU
+        C_SEARCH --> C_MENU
+        C_SUMMARY --> C_MENU
+        C_OP -->|Save and exit| C_EXIT[Save records]
+        C_EXIT --> FINISH([End])
+    end
+3
+    INTERFACE -->|Website| W_OPEN
+    INTERFACE -->|Console| C_START
+
+    W_POST --> API
+    W_PUT --> API
+    W_DELETE --> API
+    W_GET --> API
+    W_MATCH --> API
+    API_LIST --> W_RESULT
+    API_ERROR --> W_RESULT
+    API_SUCCESS --> W_RESULT
+    API_MATCHES --> W_RESULT
+
+    DATA[(lost_found_data.txt<br/>shared record file)]
+    LOAD <--> DATA
+    DATA --> C_LOAD
+    C_SAVE --> DATA
+    C_EXIT --> DATA
+
+    NOTE[Use one interface at a time.<br/>The console app and website share<br/>the same data file.]
+
+    classDef startEnd fill:#263b2d,color:#ffffff,stroke:#263b2d,stroke-width:2px
+    classDef decision fill:#fff1cf,color:#372c15,stroke:#c99a3b,stroke-width:1.5px
+    classDef web fill:#e7f0e5,color:#203522,stroke:#6f956c
+    classDef cpp fill:#e8edf5,color:#1d2b43,stroke:#7188a9
+    classDef file fill:#f2e7d8,color:#483728,stroke:#ad8960
+    classDef note fill:#fff9dd,color:#483f24,stroke:#cbbd76
+
+    class START,FINISH startEnd
+    class INTERFACE,W_ACTION,ROUTE,VALID,C_VALID,C_OP decision
+    class W_OPEN,W_UI,W_POST,W_PUT,W_DELETE,W_GET,W_MATCH,W_RESULT web
+    class API,LOAD,API_LIST,VALIDATE,CHANGE,SAVE,API_ERROR,API_SUCCESS,PAIRS,SCORE,FILTER,API_MATCHES,C_START,C_LOAD,C_MENU,C_ADD,C_DISPLAY,C_SEARCH,C_UPDATE,C_DELETE,C_SUMMARY,C_SAVE,C_EXIT cpp
+    class DATA file
+    class NOTE note

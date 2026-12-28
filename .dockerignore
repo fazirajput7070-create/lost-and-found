@@ -1,0 +1,9 @@
+.git
+.env
+lost_found_data.txt
+lost_found
+lost_found.exe
+lost_found_server
+lost_found_server.exe
+*.o
+build/

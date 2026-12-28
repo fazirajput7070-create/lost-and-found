@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Campus Lost &amp; Found</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Campus Lost and Found home">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Campus<span class="brand-light"> / Lost &amp; Found</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="service-status"><span class="status-dot"></span> Campus community</span>
+        <button class="text-button logout-button" id="logout-button" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">UNIVERSITY COMMUNITY</p>
+        <h1>Lost something?<br><span>Let’s find its way home.</span></h1>
+        <p class="hero-copy">Report an item you’ve lost or found on campus. Search current reports and help reconnect people with their belongings.</p>
+        <a class="button button-dark hero-button" href="#report">＋ <span>Post a report</span></a>
+      </section>
+
+      <section class="overview" aria-label="Report totals">
+        <div class="stat-card">
+          <span class="stat-label">OPEN REPORTS</span>
+          <strong id="open-count">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">LOST ITEMS</span>
+          <strong id="lost-count">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">FOUND ITEMS</span>
+          <strong id="found-count">—</strong>
+        </div>
+      </section>
+
+      <section class="reports-section" aria-labelledby="reports-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE COMMUNITY BOARD</p>
+            <h2 id="reports-title">Recent reports</h2>
+          </div>
+          <span class="result-count" id="result-count">Loading reports…</span>
+        </div>
+        <div class="toolbar">
+          <label class="search-box">
+            <span class="visually-hidden">Search items and locations</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search item or location">
+          </label>
+          <label class="filter-label">
+            <span class="visually-hidden">Filter reports</span>
+            <select id="type-filter">
+              <option value="All">All reports</option>
+              <option value="Lost">Lost items</option>
+              <option value="Found">Found items</option>
+            </select>
+          </label>
+          <label class="filter-label">
+            <span class="visually-hidden">Filter report status</span>
+            <select id="status-filter">
+              <option value="Open">Open reports</option>
+              <option value="Resolved">Resolved reports</option>
+              <option value="All">All statuses</option>
+            </select>
+          </label>
+        </div>
+        <div class="report-grid" id="report-list" aria-live="polite"></div>
+        <p class="notice" id="notice" role="status" hidden></p>
+      </section>
+
+      <section class="matches-section" aria-labelledby="matches-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LOST ↔ FOUND</p>
+            <h2 id="matches-title">Possible matches</h2>
+          </div>
+          <span class="result-count">Suggestions from open reports</span>
+        </div>
+        <p class="match-explainer">We compare item words, location, and date to suggest reports worth checking. The percentage is a guide, not confirmation that two reports are the same item.</p>
+        <div class="match-list" id="match-list" aria-live="polite"></div>
+      </section>
+
+      <section class="report-panel" id="report" aria-labelledby="report-title">
+        <div class="report-intro">
+          <p class="eyebrow">ADD TO THE BOARD</p>
+          <h2 id="report-title">Make a report</h2>
+          <p>Every useful detail makes an item easier to identify. Your contact information is visible with the report.</p>
+          <div class="privacy-note"><span aria-hidden="true">↗</span> Meet in a public campus location when arranging a return.</div>
+        </div>
+        <form id="create-form" class="report-form">
+          <label class="field-label">I have
+            <select name="type" required>
+              <option value="Lost">Lost an item</option>
+              <option value="Found">Found an item</option>
+            </select>
+          </label>
+          <label class="field-label">Item name and details
+            <input name="item" maxlength="160" placeholder="e.g. Blue water bottle with stickers" required>
+          </label>
+          <div class="field-row">
+            <label class="field-label">Where?
+              <input name="location" maxlength="120" placeholder="e.g. Science building, room 204" required>
+            </label>
+            <label class="field-label">Date
+              <input name="date" type="date" required>
+            </label>
+          </div>
+          <label class="field-label">How can someone reach you?
+            <input name="contact" maxlength="120" placeholder="Email or campus contact" required>
+          </label>
+          <button class="button button-dark submit-button" type="submit">Publish report <span aria-hidden="true">↗</span></button>
+          <p class="form-message" id="form-message" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <dialog id="auth-dialog" class="edit-dialog auth-dialog">
+      <form id="auth-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">PRIVATE PROJECT DEMO</p>
+            <h2>Sign in to continue</h2>
+          </div>
+        </div>
+        <p class="auth-copy">Ask the project owner for the demo password. Report contact details are only shown after signing in.</p>
+        <label class="field-label">Demo password
+          <input name="password" type="password" autocomplete="current-password" minlength="16" required>
+        </label>
+        <button class="button button-dark submit-button" type="submit">Sign in</button>
+        <p class="form-message" id="auth-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog id="edit-dialog" class="edit-dialog">
+      <form id="edit-form" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">EDIT REPORT</p>
+            <h2>Update details</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-dialog" aria-label="Close">×</button>
+        </div>
+        <input type="hidden" name="id">
+        <label class="field-label">Report type
+          <select name="type" required>
+            <option value="Lost">Lost</option>
+            <option value="Found">Found</option>
+          </select>
+        </label>
+        <label class="field-label">Item name and details
+          <input name="item" maxlength="160" required>
+        </label>
+        <label class="field-label">Location
+          <input name="location" maxlength="120" required>
+        </label>
+        <div class="field-row">
+          <label class="field-label">Date
+            <input name="date" type="date" required>
+          </label>
+          <label class="field-label">Status
+            <select name="status" required>
+              <option value="Open">Open</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </label>
+        </div>
+        <label class="field-label">Contact
+          <input name="contact" maxlength="120" required>
+        </label>
+        <div class="dialog-actions">
+          <button class="button button-light" type="button" id="cancel-edit">Cancel</button>
+          <button class="button button-dark" type="submit">Save changes</button>
+        </div>
+        <p class="form-message" id="edit-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <footer>
+      <span>Campus Lost &amp; Found</span>
+      <span>A student project in programming fundamentals</span>
+    </footer>
+  </body>
+</html>
