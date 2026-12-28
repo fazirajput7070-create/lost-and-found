@@ -1,11 +1,10 @@
 # University Lost and Found System
 
-A programming-fundamentals project with two ways to use the same C++ record
-file:
+A programming-fundamentals project with a C++ console app and a website:
 
 - A C++ menu-driven console app for the course requirements.
-- A local website built with HTML, CSS, and JavaScript. The browser sends
-  requests to a small C++ web server; C++ validates and saves the records.
+- A website built with HTML, CSS, and JavaScript. It uses a C++ server locally
+  and on Render, or serverless Node.js functions with Neon Postgres on Vercel.
 
 The website is an additional interface. Keep the console version for an
 assignment that specifically requires a menu-driven console application.
@@ -22,7 +21,7 @@ assignment that specifically requires a menu-driven console application.
 - Load records from `lost_found_data.txt` and save changes to that file.
 - Use a fixed array of `Record` structs and a two-dimensional array for the
   summary in the console version. `DATA_FILE` can override the default data
-  file path for a hosted persistent disk.
+  file path for the C++ website backend.
 
 ## Run from VS Code on Linux
 
@@ -55,9 +54,31 @@ server. It listens only on this computer by default.
 The website uses one shared demo password for all report and match API
 requests. Share it only with people allowed to view contact details and
 manage reports. The password is not stored in the repository; the browser
-keeps it in memory only until you reload or sign out. The hosted Render site
-uses HTTPS at its public edge. Do not expose the local HTTP server directly
-to the internet.
+keeps it in memory only until you reload or sign out. Hosted sites use HTTPS
+at their public edge. Do not expose the local HTTP server directly to the
+internet.
+
+### Prepare a Vercel deployment
+
+The Vercel version serves the website from `web/`, runs the API from `api/`,
+and stores records in Neon Postgres. Its database table is created
+automatically on the first API request. It does not use the C++ file backend.
+
+1. Push the project to a **private** GitHub repository. Do not upload
+   `lost_found_data.txt`, `.env`, passwords, or real contact details.
+2. In Vercel, import the repository and keep the project root at the repository
+   root. `vercel.json` configures `web/` as the static output directory.
+3. Create a Neon Postgres database and add its connection string as the
+   `DATABASE_URL` environment variable in Vercel.
+4. Add `LOST_FOUND_PASSWORD` as a Vercel secret. Use a unique password of at
+   least 16 printable ASCII characters; do not reuse your GitHub password.
+5. Deploy, wait for the deployment to finish, then share the Vercel URL and
+   demo password through separate channels.
+
+Review the current Vercel and Neon plans before provisioning resources. The
+site uses one shared password, not individual accounts or role permissions.
+This educational sample is not intended for sensitive or official university
+records. Use invented contact details for a public demo.
 
 ### Prepare a Render deployment
 

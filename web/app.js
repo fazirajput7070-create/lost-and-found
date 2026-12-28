@@ -208,7 +208,7 @@ async function loadRecords() {
     if (authDialog.open) {
       return;
     }
-    showNotice(`${error.message} Make sure the C++ server is running.`);
+    showNotice(`${error.message} Check the server and database configuration.`);
     document.querySelector('#result-count').textContent = 'Could not load reports';
   }
 }

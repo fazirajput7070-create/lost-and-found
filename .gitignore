@@ -1,4 +1,5 @@
 .env
+node_modules/
 lost_found
 lost_found.exe
 lost_found_server
